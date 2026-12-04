@@ -91,15 +91,36 @@ The gem is available as open source under the terms of the [MIT License](http://
 
 ## Release
 
-This gem is published to GitHub Packages (`https://rubygems.pkg.github.com/parasutcom`). To release a new version:
+Only CI publishes this gem, to GitHub Packages (org `parasutcom`); never `gem push` it by hand. A version that is
+already published is skipped, so a new release needs a version bump.
 
-- bump the version in the gemspec (or the version file it reads)
-- update `Gemfile.lock` if it pins this gem
-- merge to `master`
+### From the default branch (a real release)
 
-The "Publish Ruby Gem" workflow then builds the gem and pushes it. A version
-that is already published is skipped, so a merge without a version bump publishes nothing. The workflow can also
-be started by hand from the Actions tab.
+1. In the change's PR, or a separate PR, bump `VERSION` in `lib/iyzi/version.rb`.
+2. Merge the PR into `master`. The "Publish Ruby Gem" workflow publishes it.
+3. Check the Actions run: it logs `Publishing iyzi X.Y.Z.`; `already published, skipping` means the version was not bumped.
 
-To use the gem, add `source: 'https://rubygems.pkg.github.com/parasutcom'` to its line in the Gemfile and give Bundler a token with `read:packages`
-(`bundle config set --global rubygems.pkg.github.com <github-user>:<token>`).
+### From a branch (a trial build)
+
+1. On the branch, make the version a prerelease, e.g. `X.Y.Z.pre.1`.
+2. Actions → "Publish Ruby Gem" → Run workflow → pick the branch.
+3. Pin the exact version in the consumer; Bundler installs a prerelease only when it is named.
+
+Never publish a plain version (`X.Y.Z`) from a branch: it looks like a real release and `master` can never
+publish that version again. The workflow does not block it.
+
+### Using it
+
+Consumers pin the version and the source:
+
+```ruby
+gem 'iyzi', 'X.Y.Z', source: 'https://rubygems.pkg.github.com/parasutcom'
+```
+
+and upgrade with `bundle update iyzi --conservative`, committing `Gemfile.lock` with it.
+
+Bundler needs a token even for reads. Locally, store the team's shared read-only token once with
+`parasut packages-token` (devstack); outside devstack, `export BUNDLE_RUBYGEMS__PKG__GITHUB__COM=x-access-token:<token>`.
+Never write the token into a file.
+
+Release flows of all Paraşüt packages: https://claude.ai/artifact/2ohikyjijJUbT8FhEFPyS5
