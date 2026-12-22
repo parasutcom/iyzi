@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+jobs:
+  test:
+    name: Ruby ${{ matrix.ruby }}
+    runs-on: ubuntu-latest
+    # ruby/setup-ruby has no Ruby 2.6 and 2.7 builds for current runner images; the official images do.
+    container: ruby:${{ matrix.ruby }}
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - ruby: '2.6'
+            gems: faraday ~> 1.10.0, activesupport ~> 5.0.7
+          - ruby: '2.7'
+            gems: faraday ~> 2.0, activesupport ~> 6.1.0, json ~> 2.0
+          # .ruby-version, with the newest versions
+          - ruby: '4.0'
+    env:
+      TEST_GEMS: ${{ matrix.gems }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare an older Ruby
+        if: matrix.gems
+        run: |
+          gem install -N bundler -v 2.4.22 # the last one for Ruby 2.6 and 2.7
+      - run: bundle install --jobs=3 --retry=3
+      - run: bundle exec rspec

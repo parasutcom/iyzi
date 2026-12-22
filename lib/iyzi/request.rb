@@ -1,3 +1,7 @@
+require 'base64'
+require 'json'
+require 'openssl'
+require 'securerandom'
 require 'faraday'
 
 module Iyzi

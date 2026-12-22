@@ -64,7 +64,7 @@ describe Iyzi::Request do
     end
 
     it 'adds JSON request and response middleware' do
-      expect(Faraday).to receive(:new).with(url: config.base_url).and_yield(double('builder').tap do |builder|
+      expect(Faraday).to receive(:new).with({ url: config.base_url }).and_yield(double('builder').tap do |builder|
         expect(builder).to receive(:request).with(:json)
         expect(builder).to receive(:response).with(:json, content_type: /\bjson$/)
         expect(builder).to receive(:adapter).with(Faraday.default_adapter)
@@ -77,7 +77,7 @@ describe Iyzi::Request do
       let(:proxy_url) { 'http://proxy.example:8080' }
 
       it 'creates Faraday connection with proxy options' do
-        expect(Faraday).to receive(:new).with(url: config.base_url, proxy: proxy_url).and_yield(double('builder').tap do |builder|
+        expect(Faraday).to receive(:new).with({ url: config.base_url, proxy: proxy_url }).and_yield(double('builder').tap do |builder|
           allow(builder).to receive(:request)
           allow(builder).to receive(:response)
           allow(builder).to receive(:adapter)
