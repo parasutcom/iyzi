@@ -14,7 +14,7 @@ http_interactions:
       Content-Type:
       - application/json
       Authorization:
-      - IYZWS sandbox-lYXmlBGjvZawww9mhoj7Mef89uZ1bybo:O9NxW6+bFizvQ58ndRL+6jValrk=
+      - IYZWS x:O9NxW6+bFizvQ58ndRL+6jValrk=
       X-Iyzi-Rnd:
       - random_string
       Accept-Encoding:
